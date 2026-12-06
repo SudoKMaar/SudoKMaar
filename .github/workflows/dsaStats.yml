@@ -9,7 +9,7 @@ on:
     branches:
       - main
   schedule: # execute every 24 hours
-    - cron: "0 0 * * *"
+    - cron: "27 0 * * *" # 05:57 IST; off the hour, GitHub delays those less
 
 jobs:
   update-dsa-stats-card:
@@ -21,7 +21,8 @@ jobs:
       - name: Fetch Stats and Save SVG
         run: |
           # Fetch the latest stats card as an SVG
-          curl -o dsa-stats.svg https://dsastats.vercel.app/api/codolio/KMaar
+          curl -f --retry 3 --max-time 120 -o dsa-stats.svg https://dsastats.vercel.app/api/codolio/KMaar
+          grep -q "<svg" dsa-stats.svg
 
       - name: Force Commit changes
         run: |
